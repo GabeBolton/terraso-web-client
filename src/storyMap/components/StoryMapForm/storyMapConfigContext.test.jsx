@@ -117,3 +117,41 @@ test('only acknowledged uploaded files are cleared; stale and unresolved saves k
     { url: '/saved.jpg' },
   ]);
 });
+
+const layerEvents = id =>
+  ['markers', 'polygons-outline'].map(name => ({
+    layer: `${id}-${name}`,
+    opacity: 1,
+  }));
+
+test('an edit keeps every data layer a chapter shows, and drops the ones none shows', async () => {
+  await render(
+    <StoryMapConfigContextProvider
+      baseConfig={{
+        chapters: [
+          {
+            id: 'one',
+            mediaItems: [],
+            dataLayerConfigId: 'main',
+            onChapterEnter: [...layerEvents('main'), ...layerEvents('extra')],
+            onChapterExit: [],
+          },
+        ],
+        dataLayers: {
+          main: { id: 'main' },
+          extra: { id: 'extra' },
+          unused: { id: 'unused' },
+        },
+      }}
+    >
+      <CaptureContext />
+    </StoryMapConfigContextProvider>
+  );
+  act(() => {
+    context.setConfig(config => ({ ...config, title: 'Edited' }));
+  });
+  expect(Object.keys(context.config.dataLayers).sort()).toEqual([
+    'extra',
+    'main',
+  ]);
+});
