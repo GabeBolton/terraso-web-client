@@ -18,6 +18,7 @@
 import i18n from 'i18next';
 import _ from 'lodash/fp';
 import { getAuthHeaders } from 'terraso-client-shared/account/auth';
+import { UNAUTHENTICATED } from 'terraso-client-shared/account/authConstants';
 import {
   extractAccountMembership,
   extractMembership,
@@ -529,6 +530,9 @@ export const PACKAGE_ERROR_CODES = new Set([
 const apiUrl = path => new URL(path, getAPIConfig().terrasoAPIURL).href;
 
 const rejectWithPackageError = async response => {
+  if (response.status === 401) {
+    return Promise.reject(UNAUTHENTICATED);
+  }
   const body = await response.json().catch(() => null);
   const code = _.get('errors[0].message[0].code', body);
   const known = PACKAGE_ERROR_CODES.has(code) ? code : 'unknown';
