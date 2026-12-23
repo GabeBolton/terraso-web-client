@@ -50,14 +50,25 @@ const resolveConfigUpdate = (currentConfig, nextConfigSetter) =>
     ? nextConfigSetter(currentConfig)
     : nextConfigSetter;
 
+const shownDataLayerIds = (dataLayerIds, sections) =>
+  _.flow(
+    _.flatMap(section => [
+      ...(section?.onChapterEnter || []),
+      ...(section?.onChapterExit || []),
+    ]),
+    _.map(event => event?.layer),
+    _.compact,
+    _.flatMap(layer => dataLayerIds.filter(id => layer.startsWith(`${id}-`)))
+  )(sections);
+
 const pruneUnusedDataLayers = nextConfig => {
-  const referencedDataLayerIds = _.flow(
-    _.flatMap(ids => ids),
-    _.compact
-  )([
-    nextConfig.titleTransition?.dataLayerConfigId,
-    nextConfig.chapters.map(chapter => chapter.dataLayerConfigId),
-  ]);
+  const sections = [nextConfig.titleTransition, ...nextConfig.chapters];
+  const referencedDataLayerIds = _.uniq(
+    _.compact([
+      ...sections.map(section => section?.dataLayerConfigId),
+      ...shownDataLayerIds(_.keys(nextConfig.dataLayers), sections),
+    ])
+  );
 
   return {
     ...nextConfig,
