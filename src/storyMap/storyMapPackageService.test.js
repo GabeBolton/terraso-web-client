@@ -16,6 +16,7 @@
  */
 
 import { getAuthHeaders } from 'terraso-client-shared/account/auth';
+import { UNAUTHENTICATED } from 'terraso-client-shared/account/authConstants';
 
 import { downloadBlob } from 'terraso-web-client/common/fileUtils';
 import en from 'terraso-web-client/localization/locales/en-US.json';
@@ -146,6 +147,18 @@ test('importStoryMap treats an unreadable error body as unknown', async () => {
     importStoryMap({ file: new File(['x'], 'x.zip') })
   ).rejects.toEqual(['storyMap.package_error.unknown']);
 });
+
+test.each([
+  ['exportStoryMap', () => exportStoryMap({ storyMap: { id: 'abc' } })],
+  ['importStoryMap', () => importStoryMap({ file: new File(['x'], 'x.zip') })],
+])(
+  '%s reports an expired sign-in so the token is refreshed and the request retried',
+  async (_name, call) => {
+    global.fetch.mockResolvedValue({ ok: false, status: 401 });
+
+    await expect(call()).rejects.toEqual(UNAUTHENTICATED);
+  }
+);
 
 test('importStoryMap reports a failed request', async () => {
   global.fetch.mockRejectedValue(new TypeError('network'));
