@@ -20,6 +20,17 @@ import { v4 as uuidv4 } from 'uuid';
 export const dataURItoBlob = (dataURI: string): Promise<Blob> =>
   fetch(dataURI).then(res => res.blob());
 
+export const downloadBlob = (blob: Blob, fileName: string) => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};
+
 export const readAsDataURL = (data: Blob): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();

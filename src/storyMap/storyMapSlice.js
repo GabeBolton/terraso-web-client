@@ -94,6 +94,19 @@ export const unpublishStoryMap = createAsyncThunk(
     content: 'storyMap.unpublished_story_map',
   })
 );
+export const exportStoryMap = createAsyncThunk(
+  'storyMap/exportStoryMap',
+  storyMapService.exportStoryMap,
+  null
+);
+export const importStoryMap = createAsyncThunk(
+  'storyMap/importStoryMap',
+  storyMapService.importStoryMap,
+  () => ({
+    severity: 'success',
+    content: 'storyMap.import_success',
+  })
+);
 export const deleteStoryMap = createAsyncThunk(
   'storyMap/deleteStoryMap',
   storyMapService.deleteStoryMap,

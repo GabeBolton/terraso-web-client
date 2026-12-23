@@ -34,6 +34,7 @@ import DashboardHero from 'terraso-web-client/common/components/DashboardHero';
 import HomeCard from 'terraso-web-client/common/components/HomeCard';
 import RouterButton from 'terraso-web-client/common/components/RouterButton';
 import StoryMapHomeListItem from 'terraso-web-client/storyMap/components/StoryMapHomeListItem';
+import StoryMapUploadButton from 'terraso-web-client/storyMap/components/StoryMapUploadButton';
 
 export const STORY_MAP_CARD_VARIANTS = {
   DASHBOARD_FEATURE: 'dashboard-feature',
@@ -141,6 +142,13 @@ const StoryMapsCard = ({
       >
         {t('storyMap.home_create')}
       </RouterButton>
+      {isDashboardFeatureCard && (
+        <StoryMapUploadButton
+          variant="text"
+          color="invertedMuted"
+          size="large"
+        />
+      )}
       {isFeatureCard && (
         <Button
           component="a"

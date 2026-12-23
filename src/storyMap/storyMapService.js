@@ -17,15 +17,18 @@
 
 import i18n from 'i18next';
 import _ from 'lodash/fp';
+import { getAuthHeaders } from 'terraso-client-shared/account/auth';
 import {
   extractAccountMembership,
   extractMembership,
   extractMemberships,
 } from 'terraso-client-shared/collaboration/membershipsUtils';
+import { getAPIConfig } from 'terraso-client-shared/config';
 import * as terrasoApi from 'terraso-client-shared/terrasoApi/api';
 import { StoryMapMetadataFieldsFragmentDoc } from 'terraso-web-client/terrasoApi/shared/graphqlSchema/graphql';
 import { graphql } from 'terraso-web-client/terrasoApi/shared/graphqlSchema/index';
 
+import { downloadBlob } from 'terraso-web-client/common/fileUtils';
 import { TILESET_STATUS_READY } from 'terraso-web-client/sharedData/sharedDataConstants';
 import {
   compareStoryMapsByUpdatedAt,
@@ -495,4 +498,83 @@ export const fetchDataLayers = ({ ownerId, email }) => {
       edge => edge.node?.membershipList?.memberships?.edges?.length > 0
     ),
   }));
+};
+
+export const PACKAGE_ERROR_CODES = new Set([
+  'file_required',
+  'not_a_zip',
+  'package_too_large',
+  'too_many_files',
+  'file_too_large',
+  'unsafe_path',
+  'duplicate_path',
+  'missing_manifest',
+  'wrong_format',
+  'unsupported_version',
+  'invalid_manifest',
+  'invalid_json',
+  'missing_file',
+  'checksum_mismatch',
+  'unlisted_file',
+  'missing_story_map',
+  'invalid_story_map',
+  'invalid_media_type',
+  'missing_layer',
+  'too_many_layers',
+  'invalid_layer_data',
+  'media_unavailable',
+  'layer_unavailable',
+  'layer_data_unavailable',
+]);
+
+const apiUrl = path => new URL(path, getAPIConfig().terrasoAPIURL).href;
+
+const rejectWithPackageError = async response => {
+  const body = await response.json().catch(() => null);
+  const code = _.get('errors[0].message[0].code', body);
+  const known = PACKAGE_ERROR_CODES.has(code) ? code : 'unknown';
+  return Promise.reject([`storyMap.package_error.${known}`]);
+};
+
+const fileNameFromDisposition = disposition => {
+  const match = /filename="?([^";]+)"?/.exec(disposition || '');
+  return match ? match[1] : null;
+};
+
+export const exportStoryMap = async ({ storyMap }) => {
+  const response = await fetch(apiUrl(`/story-map/export/${storyMap.id}/`), {
+    headers: await getAuthHeaders(),
+  }).catch(() => Promise.reject(['terraso_api.error_request_response']));
+
+  if (!response.ok) {
+    await rejectWithPackageError(response);
+  }
+
+  const fileName =
+    fileNameFromDisposition(response.headers.get('Content-Disposition')) ||
+    `${storyMap.slug || 'story-map'}.terraso-story-map.zip`;
+  downloadBlob(await response.blob(), fileName);
+
+  return { id: storyMap.id, fileName };
+};
+
+export const importStoryMap = async ({ file, title, publish = false }) => {
+  const form = new FormData();
+  form.append('file', file, file.name);
+  form.append('publish', publish);
+  if (title) {
+    form.append('title', title);
+  }
+
+  const response = await fetch(apiUrl('/story-map/import/'), {
+    method: 'POST',
+    headers: await getAuthHeaders(),
+    body: form,
+  }).catch(() => Promise.reject(['terraso_api.error_request_response']));
+
+  if (!response.ok) {
+    await rejectWithPackageError(response);
+  }
+
+  return response.json();
 };

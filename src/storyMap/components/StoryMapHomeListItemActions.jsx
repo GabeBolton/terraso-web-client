@@ -12,6 +12,7 @@ import SocialShare, {
 } from 'terraso-web-client/common/components/SocialShare';
 import Restricted from 'terraso-web-client/permissions/components/Restricted';
 import DeleteButton from 'terraso-web-client/storyMap/components/StoryMapDeleteButton';
+import StoryMapDownloadButton from 'terraso-web-client/storyMap/components/StoryMapDownloadButton';
 import { STORY_MAP_DESKTOP_ACTIONS_MEDIA_QUERY } from 'terraso-web-client/storyMap/components/storyMapHomeListItemUtils';
 import useStoryMapHomeListItemActions from 'terraso-web-client/storyMap/components/useStoryMapHomeListItemActions';
 import {
@@ -176,6 +177,9 @@ const StoryMapHomeListItemActions = ({
           </RouterButton>
           {deleteAction}
         </Stack>
+      )}
+      {!isStoryMapMembershipPending && (
+        <StoryMapDownloadButton storyMap={storyMap} />
       )}
       {isStoryMapMembershipPending && deleteAction}
     </Stack>

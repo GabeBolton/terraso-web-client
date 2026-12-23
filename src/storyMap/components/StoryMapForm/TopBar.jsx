@@ -24,6 +24,7 @@ import SyncIcon from '@mui/icons-material/Sync';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
 
 import RouterLink from 'terraso-web-client/common/components/RouterLink';
+import StoryMapDownloadButton from 'terraso-web-client/storyMap/components/StoryMapDownloadButton';
 import PublicationButton from 'terraso-web-client/storyMap/components/StoryMapForm/PublicationButton';
 import { useStoryMapConfigDataContext } from 'terraso-web-client/storyMap/components/StoryMapForm/storyMapConfigContext';
 import TopBarContainer from 'terraso-web-client/storyMap/components/StoryMapForm/TopBarContainer';
@@ -71,7 +72,7 @@ const SaveStatus = props => {
 
 const TopBar = props => {
   const { t } = useTranslation();
-  const { config } = useStoryMapConfigDataContext();
+  const { config, storyMap } = useStoryMapConfigDataContext();
   const {
     onPublish,
     isDirty,
@@ -119,6 +120,9 @@ const TopBar = props => {
           }}
         >
           <SaveStatus isDirty={isDirty} requestStatus={requestStatus} />
+          {storyMap?.id && (
+            <StoryMapDownloadButton storyMap={storyMap} disabled={isDirty} />
+          )}
           <PublicationButton
             onPublish={onPublish}
             isPublishing={isPublishing}
