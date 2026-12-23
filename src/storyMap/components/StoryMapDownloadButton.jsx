@@ -17,9 +17,9 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDispatch } from 'terraso-web-client/terrasoApi/store';
 import DownloadIcon from '@mui/icons-material/Download';
 import { Box } from '@mui/material';
-import { useDispatch } from 'terraso-web-client/terrasoApi/store';
 
 import Button from 'terraso-web-client/common/components/Button';
 import Restricted from 'terraso-web-client/permissions/components/Restricted';
@@ -33,16 +33,15 @@ const StoryMapDownloadButton = ({ storyMap, disabled, ...buttonProps }) => {
     () => ({
       ...storyMap,
       accountMembership:
-        storyMap.accountMembership ?? storyMap.membershipInfo?.accountMembership,
+        storyMap.accountMembership ??
+        storyMap.membershipInfo?.accountMembership,
     }),
     [storyMap]
   );
 
   const onDownload = useCallback(() => {
     setDownloading(true);
-    dispatch(exportStoryMap({ storyMap })).finally(() =>
-      setDownloading(false)
-    );
+    dispatch(exportStoryMap({ storyMap })).finally(() => setDownloading(false));
   }, [dispatch, storyMap]);
 
   return (

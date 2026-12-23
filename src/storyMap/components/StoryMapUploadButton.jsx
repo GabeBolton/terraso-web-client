@@ -18,8 +18,8 @@
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import UploadIcon from '@mui/icons-material/Upload';
 import { useDispatch } from 'terraso-web-client/terrasoApi/store';
+import UploadIcon from '@mui/icons-material/Upload';
 
 import Button from 'terraso-web-client/common/components/Button';
 import { importStoryMap } from 'terraso-web-client/storyMap/storyMapSlice';

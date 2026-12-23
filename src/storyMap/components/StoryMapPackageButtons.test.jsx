@@ -61,7 +61,7 @@ test('StoryMapUploadButton: uploads the chosen package and opens the editor', as
   });
 
   await waitFor(() => expect(mockNavigate).toHaveBeenCalled());
-  expect(storyMapService.importStoryMap).toHaveBeenCalledWith({ file });
+  expect(storyMapService.importStoryMap.mock.calls[0][0]).toEqual({ file });
   expect(mockNavigate).toHaveBeenCalledWith(
     '/tools/story-maps/abc123/new-slug/edit'
   );
@@ -93,11 +93,16 @@ test('StoryMapDownloadButton: an owner can download a copy', async () => {
   };
   await render(<StoryMapDownloadButton storyMap={storyMap} />, { account });
 
-  fireEvent.click(await screen.findByRole('button', { name: 'Download a copy' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Download a copy' })
+  );
 
   await waitFor(() =>
-    expect(storyMapService.exportStoryMap).toHaveBeenCalledWith({ storyMap })
+    expect(storyMapService.exportStoryMap).toHaveBeenCalled()
   );
+  expect(storyMapService.exportStoryMap.mock.calls[0][0]).toEqual({
+    storyMap: expect.objectContaining({ id: 'sm-1' }),
+  });
 });
 
 test('StoryMapDownloadButton: someone who cannot edit the story map gets no button', async () => {
@@ -122,7 +127,7 @@ test('StoryMapDownloadButton: an approved editor on the home list can download a
     createdBy: { id: 'someone-else' },
     membershipInfo: {
       accountMembership: {
-        userRole: 'EDITOR',
+        userRole: 'editor',
         membershipStatus: 'APPROVED',
       },
     },

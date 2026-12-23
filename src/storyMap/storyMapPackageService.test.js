@@ -15,21 +15,23 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+import { getAuthHeaders } from 'terraso-client-shared/account/auth';
+
 import { downloadBlob } from 'terraso-web-client/common/fileUtils';
+import en from 'terraso-web-client/localization/locales/en-US.json';
+import es from 'terraso-web-client/localization/locales/es-ES.json';
 import {
   exportStoryMap,
   importStoryMap,
   PACKAGE_ERROR_CODES,
 } from 'terraso-web-client/storyMap/storyMapService';
 
-import en from 'terraso-web-client/localization/locales/en-US.json';
-import es from 'terraso-web-client/localization/locales/es-ES.json';
-
 jest.mock('terraso-client-shared/terrasoApi/api');
 jest.mock('terraso-client-shared/account/auth', () => ({
-  getAuthHeaders: jest.fn().mockResolvedValue({ Authorization: 'Bearer abc' }),
+  getAuthHeaders: jest.fn(),
 }));
 jest.mock('terraso-client-shared/config', () => ({
+  ...jest.requireActual('terraso-client-shared/config'),
   getAPIConfig: () => ({ terrasoAPIURL: 'https://api.example.test' }),
 }));
 jest.mock('terraso-web-client/common/fileUtils', () => ({
@@ -48,6 +50,7 @@ const errorResponse = (status, code) => ({
 beforeEach(() => {
   jest.clearAllMocks();
   global.fetch = jest.fn();
+  getAuthHeaders.mockResolvedValue({ Authorization: 'Bearer abc' });
 });
 
 test('exportStoryMap requests the package with the user credentials and saves it', async () => {

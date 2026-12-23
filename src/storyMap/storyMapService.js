@@ -515,7 +515,6 @@ export const PACKAGE_ERROR_CODES = new Set([
   'invalid_json',
   'missing_file',
   'checksum_mismatch',
-  'unlisted_file',
   'missing_story_map',
   'invalid_story_map',
   'invalid_media_type',
