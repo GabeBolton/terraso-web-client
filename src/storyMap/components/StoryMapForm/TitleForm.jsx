@@ -30,6 +30,7 @@ import { MapConfigurationDialog } from 'terraso-web-client/storyMap/components/S
 import { useStoryMapConfigActionsContext } from 'terraso-web-client/storyMap/components/StoryMapForm/storyMapConfigContext';
 import StoryMapOutline from 'terraso-web-client/storyMap/components/StoryMapOutline';
 import { STORY_MAP_TITLE_ID } from 'terraso-web-client/storyMap/storyMapConstants';
+import { setSectionDataLayer } from 'terraso-web-client/storyMap/storyMapUtils';
 
 const TitleForm = props => {
   const { t } = useTranslation();
@@ -74,17 +75,15 @@ const TitleForm = props => {
           }))
         : [];
 
-      const onChapterEnter = baseEvents;
-      const onChapterExit = baseEvents.map(_.set('opacity', 0));
-
       setConfig(
         _.flow(
           dataLayerConfig
             ? _.set(`dataLayers.${dataLayerConfig.id}`, dataLayerConfig)
             : _.identity,
-          _.set('titleTransition.dataLayerConfigId', dataLayerConfig?.id),
-          _.set('titleTransition.onChapterEnter', onChapterEnter),
-          _.set('titleTransition.onChapterExit', onChapterExit)
+          _.update(
+            'titleTransition',
+            setSectionDataLayer(dataLayerConfig?.id, baseEvents)
+          )
         )
       );
     },

@@ -49,6 +49,29 @@ export const normalizeChapterMedia = chapter => {
   };
 };
 
+const isEventOfDataLayer = dataLayerId => event =>
+  Boolean(dataLayerId) && _.startsWith(`${dataLayerId}-`, event?.layer);
+
+export const setSectionDataLayer = (dataLayerId, enterEvents) => section => {
+  const otherLayerEvents = _.reject(
+    event =>
+      isEventOfDataLayer(section?.dataLayerConfigId)(event) ||
+      isEventOfDataLayer(dataLayerId)(event)
+  );
+  return {
+    ...section,
+    dataLayerConfigId: dataLayerId,
+    onChapterEnter: [
+      ...enterEvents,
+      ...otherLayerEvents(section?.onChapterEnter || []),
+    ],
+    onChapterExit: [
+      ...enterEvents.map(_.set('opacity', 0)),
+      ...otherLayerEvents(section?.onChapterExit || []),
+    ],
+  };
+};
+
 export const getStoryMapMediaContentIds = config =>
   new Set(
     [
