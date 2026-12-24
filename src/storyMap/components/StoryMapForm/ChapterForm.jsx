@@ -47,7 +47,10 @@ import {
   useStoryMapConfigDataContext,
 } from 'terraso-web-client/storyMap/components/StoryMapForm/storyMapConfigContext';
 import { ALIGNMENTS } from 'terraso-web-client/storyMap/storyMapConstants';
-import { chapterHasVisualMedia } from 'terraso-web-client/storyMap/storyMapUtils';
+import {
+  chapterHasVisualMedia,
+  setSectionDataLayer,
+} from 'terraso-web-client/storyMap/storyMapUtils';
 
 const ConfigButton = withProps(IconButton, {
   size: 'small',
@@ -214,22 +217,14 @@ const ChapterForm = props => {
             duration: 0,
           }))
         : [];
-      const onChapterEnter = baseEvents;
-      const onChapterExit = baseEvents.map(_.set('opacity', 0));
+      const setDataLayer = setSectionDataLayer(dataLayerConfig?.id, baseEvents);
 
       setConfig(config => ({
         ...(dataLayerConfig
           ? _.set(`dataLayers.${dataLayerConfig.id}`, dataLayerConfig, config)
           : config),
         chapters: config.chapters.map(chapter =>
-          chapter.id === record.id
-            ? {
-                ...chapter,
-                dataLayerConfigId: dataLayerConfig?.id,
-                onChapterEnter,
-                onChapterExit,
-              }
-            : chapter
+          chapter.id === record.id ? setDataLayer(chapter) : chapter
         ),
       }));
     },
